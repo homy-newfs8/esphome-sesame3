@@ -21,7 +21,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/homy-newfs8/esphome-sesame3
-      ref: v0.31.1
+      ref: v0.31.2
     components: [ sesame, sesame_ble ]
 ```
 

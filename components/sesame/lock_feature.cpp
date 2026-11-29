@@ -166,7 +166,11 @@ SesameLock::publish_lock_state(bool force_publish) {
 		st = unknown_state_alternative;
 	}
 	if (state == st && force_publish) {
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+		ESP_LOGD(TAG, "'%s': (Force) Sending state %s", LOG_STR_ARG(get_log_name()), LOG_STR_ARG(lock_state_to_string(state)));
+#else
 		ESP_LOGD(TAG, "'%s': (Force) Sending state %s", this->name_.c_str(), LOG_STR_ARG(lock_state_to_string(state)));
+#endif
 #if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 4, 0)
 		state_callback_.call(state);
 #else

@@ -1,5 +1,8 @@
 # Changelog
 
+## [v0.31.2] 2026-11-29
+- ESPHome 2026.11 warning fix
+
 ## [v0.31.1] 2026-11-07
 - Move mandatory build options to component setup script, removed from example and README.
 
