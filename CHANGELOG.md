@@ -1,5 +1,8 @@
 # Changelog
 
+## [v0.31.3] 2026-12-05
+- Link failure on ESP32C6 with native esp-idf toolchain fixed
+
 ## [v0.31.2] 2026-11-29
 - ESPHome 2026.11 warning fix
 
