@@ -458,7 +458,7 @@ async def to_code(config):
 
     if not CORE.using_arduino:
         esp32.add_idf_component(name="h2zero/esp-nimble-cpp", ref="~2.5.0")
-        CORE.add_platformio_option("lib_ignore", "NimBLE-Arduino")
+        CORE.add_platformio_option("lib_ignore", ["NimBLE-Arduino"])
 
     include_builtin_idf_component("bt")
     add_idf_sdkconfig_option("CONFIG_BT_ENABLED", True)
