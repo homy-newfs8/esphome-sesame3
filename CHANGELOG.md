@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.32.0] 2026-12-31
+- Support ESPHome 2026.12
+- Stability update
+- sesame_ble is back. But cannot co-exists in one config file. Please use separate configs.
+  - Example file splitted to sesame.yaml and scan.yaml
+
 ## [v0.31.3] 2026-12-05
 - Link failure on ESP32C6 with native esp-idf toolchain fixed
 
