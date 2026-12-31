@@ -6,10 +6,11 @@ external_components:
   - source:
       type: git
       url: https://github.com/homy-newfs8/esphome-sesame3
-      ref: v0.31.3
-    components: [sesame, sesame_ble]
+      ref: v0.32.0
+    # component sesame and seame_ble are not compatible with each other, to not specify both.
+    components: [sesame]
   # - source: "components"
-  #   components: [sesame, sesame_ble]
+  #   components: [sesame]
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -26,13 +27,6 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_passphrase
-
-  ## Enable fallback hotspot (captive portal) in case wifi connection fails
-  ap:
-    ssid: "Sesame Fallback Hotspot"
-    password: !secret wifi_fallback_password
-
-captive_portal:
 
 ## Check memory usage
 # debug:

@@ -1,18 +1,21 @@
 #include "sesame_ble.h"
 #include <libsesame3bt/ScannerCore.h>
 #include <algorithm>
+#include <string>
 #include <unordered_map>
+#include "esphome/core/hal.h"
 #include "esphome/core/log.h"
+#include "esphome/core/version.h"
 
 namespace esphome {
 namespace sesame_ble {
 
-using esphome::esp32_ble::ESPBTUUID;
-using esphome::esp32_ble_tracker::ServiceData;
+using esphome::ble_device_base::ESPBTUUID;
+using esphome::ble_device_base::ServiceData;
+using esphome::ble_device_base::UUID_STR_LEN;
 using libsesame3bt::Sesame;
 
 namespace {
-
 constexpr const char* TAG = "sesame_ble";
 
 constexpr const char*
@@ -75,8 +78,15 @@ static const ESPBTUUID SESAME_SRV_UUID = ESPBTUUID::from_raw(Sesame::SESAME3_SRV
 }  // namespace
 
 bool
-esphome::sesame_ble::SesameBleListener::parse_device(const esp32_ble_tracker::ESPBTDevice& device) {
-	if (auto last = uniq_addrs[device.address_str()]; last && esphome::millis() - last < 10'000) {
+esphome::sesame_ble::SesameBleListener::parse_device(const ble_device_base::ESPBTDevice& device) {
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 8, 0)
+	std::string address_str(MAC_ADDRESS_PRETTY_BUFFER_SIZE + 1, '\0');
+	device.address_str_to(address_str.data());
+	address_str.resize(std::strlen(address_str.data()));
+#else
+	std::string address_str = device.address_str();
+#endif
+	if (auto last = uniq_addrs[address_str]; last && esphome::millis() - last < 10'000) {
 		return false;
 	}
 	if (const auto& services = device.get_service_uuids();
@@ -96,12 +106,15 @@ esphome::sesame_ble::SesameBleListener::parse_device(const esp32_ble_tracker::ES
 	}
 	auto manu_data = std::string{0x5a, 0x05} + std::string(reinterpret_cast<const char*>(found->data.data()), found->data.size());
 	uint8_t uuid_bin[16];
-	auto [model, flag_byte, is_valid] = libsesame3bt::core::parse_advertisement(manu_data, device.get_name(), uuid_bin);
+	auto name = device.get_name();
+	auto [model, flag_byte, is_valid] =
+	    libsesame3bt::core::parse_advertisement(manu_data, std::string_view{name.c_str(), name.length()}, uuid_bin);
+	char uuid_str[UUID_STR_LEN];
 	if (is_valid) {
 		std::reverse(std::begin(uuid_bin), std::end(uuid_bin));
 		auto uuid = ESPBTUUID::from_raw(uuid_bin);
-		ESP_LOGI(TAG, "%s SESAME %s UUID=%s", device.address_str().c_str(), model_str(model), uuid.to_string().c_str());
-		uniq_addrs[device.address_str()] = esphome::millis();
+		ESP_LOGI(TAG, "%s SESAME %s UUID=%.*s", address_str.c_str(), model_str(model), UUID_STR_LEN, uuid.to_str(uuid_str));
+		uniq_addrs[address_str] = esphome::millis();
 	}
 
 	return is_valid;

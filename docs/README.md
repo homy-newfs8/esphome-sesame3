@@ -3,12 +3,6 @@
 [ESPHome](https://esphome.io/) Smart Lock component for CANDY HOUSE [SESAME 5](https://jp.candyhouse.co/products/sesame5) / [SESAME 5 PRO](https://jp.candyhouse.co/products/sesame5-pro) / [SESAME Bot 2](https://jp.candyhouse.co/products/sesamebot2) / SESAME bot / SESAME 3 / SESAME 4 / SESAME Bike, control via Bluetooth LE
 
 > [!NOTE]
-> ESPHome 2026.12.0 or later is not supported yet.
-
-> [!NOTE]
-> The `sesame_ble` component does not work on current version. Please refer to https://github.com/homy-newfs8/esphome-sesame3/issues/16#issuecomment-4895154510 for a workaround.
-
-> [!NOTE]
 > This component does not use ESPHome's built-in `BTClient`
 > functionality. Therefore, this component cannot coexist with other BLE
 > components on the same ESP32. Use this component with a separate ESP32 device
@@ -24,8 +18,8 @@ external_components:
   - source:
       type: git
       url: https://github.com/homy-newfs8/esphome-sesame3
-      ref: v0.31.3
-    components: [ sesame, sesame_ble ]
+      ref: v0.32.0
+    components: [ sesame ]
 ```
 
 # Build options
@@ -349,14 +343,17 @@ For SESAME OS3 devices (SESAME 5 / Bot 2 / Bike 2), you do not need to specify t
 
 If you are using a SESAME OS2 device or are unable to specify `uuid`, continue reading this chapter.
 
-You can identify your SESAME address by using ESPHome BLE tracker with `sesame_ble` component. First, remove `sesame:` component definition and add below to your configuration:
+You can identify the address of your SESAME device by using the ESPHome BLE tracker and the `sesame_ble` component.
+Please note that the `sesame_ble` component cannot coexist with the `sesame` component (it will even prevent compilation).
+Therefore, it is recommended to use a separate configuration file (please refer to the sample file [scan.yaml](scan.yaml)).
 
 ```yaml
 logger:
 
 sesame_ble:
+esp32_ble_tracker:
 ```
-(`logger` must be specified for logging output)
+(`logger` must be specified for scanning data output)
 
 Upload and restart ESP32, logging message contains discovered SESAME devices information:
 

@@ -450,20 +450,20 @@ async def to_code(config):
     uuid = str(config[CONF_UUID]) if CONF_UUID in config else ""
     cg.add(var.init(config[CONF_MODEL], config[CONF_PUBLIC_KEY], config[CONF_SECRET], address, uuid))
 
-    cg.add_library("libsesame3bt", "libsesame3bt", "https://github.com/homy-newfs8/libsesame3bt#v0.50.0")
-    # cg.add_library("libsesame3bt", None, "symlink://../../../../libsesame3bt")
-    # cg.add_library("libsesame3bt-core", None, "symlink://../../../../libsesame3bt-core")
-    # cg.add_library("libsesame3bt-server", None, "symlink://../../../../libsesame3bt-server")
-    # cg.add_platformio_option("lib_ldf_mode", "deep")
-
-    if not CORE.using_arduino:
-        esp32.add_idf_component(name="h2zero/esp-nimble-cpp", ref="~2.5.0")
-        CORE.add_platformio_option("lib_ignore", ["NimBLE-Arduino"])
+    if CORE.using_arduino:
+        cg.add_library("libsesame3bt", "libsesame3bt", "https://github.com/homy-newfs8/libsesame3bt#v0.60.0")
+        # cg.add_library("libsesame3bt", None, f"file:///{CORE.relative_config_path('../libsesame3bt')}")
+        # cg.add_library("libsesame3bt-server", None, f"file:///{CORE.relative_config_path('../libsesame3bt-server')}")
+        # cg.add_library("libsesame3bt-core", None, f"file:///{CORE.relative_config_path('../libsesame3bt-core')}")
+    else:
+        esp32.add_idf_component(name="libsesame3bt", repo="https://github.com/homy-newfs8/libsesame3bt.git", path="lib/libsesame3bt", ref="v0.60.0")
+        # esp32.add_idf_component(name="libsesame3bt", path=f"{CORE.relative_config_path('../libsesame3bt/lib/libsesame3bt')}")
+        # esp32.add_idf_component(name="libsesame3bt-server", path=f"{CORE.relative_config_path('../libsesame3bt-server/lib/libsesame3bt-server')}")
+        # esp32.add_idf_component(name="libsesame3bt-core", path=f"{CORE.relative_config_path('../libsesame3bt-core/lib/libsesame3bt-core')}")
 
     include_builtin_idf_component("bt")
     add_idf_sdkconfig_option("CONFIG_BT_ENABLED", True)
     add_idf_sdkconfig_option("CONFIG_BT_NIMBLE_ENABLED", True)
     add_idf_sdkconfig_option("CONFIG_BT_BLUEDROID_ENABLED", False)
-    add_idf_sdkconfig_option("CONFIG_BT_NIMBLE_CRYPTO_STACK_MBEDTLS", True)
+    add_idf_sdkconfig_option("CONFIG_BT_NIMBLE_CRYPTO_STACK_MBEDTLS", False)
     add_idf_sdkconfig_option("CONFIG_MBEDTLS_CCM_C", True)
-    cg.add_build_flag("-DUSE_FRAMEWORK_MBEDTLS_CMAC")

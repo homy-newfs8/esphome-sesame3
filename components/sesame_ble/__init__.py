@@ -1,27 +1,37 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.components import esp32, esp32_ble_tracker
+from esphome.components import esp32
 from esphome.const import CONF_ID
+from esphome.const import __version__ as ESPHOME_VERSION
 from esphome.core import CORE
 
-DEPENDENCIES = ["esp32_ble_tracker"]
-AUTO_LOAD = ["esp32_ble_tracker"]
+if cv.Version.parse(ESPHOME_VERSION) >= cv.Version(2026, 8, 0):
+    from esphome.components import ble_device_base
+
+    AUTO_LOAD = ["ble_device_base"]
+else:
+    from esphome.components import esp32_ble_tracker as ble_device_base
+
+    ble_device_base.BLE_DEVICE_SCHEMA = ble_device_base.ESP_BLE_DEVICE_SCHEMA
+    AUTO_LOAD = ["esp32_ble_tracker"]
+
 
 sesame_ble_ns = cg.esphome_ns.namespace("sesame_ble")
-SesameBleListener = sesame_ble_ns.class_("SesameBleListener", esp32_ble_tracker.ESPBTDeviceListener)
+SesameBleListener = sesame_ble_ns.class_("SesameBleListener", ble_device_base.ESPBTDeviceListener)
 
 CONFIG_SCHEMA = cv.Schema(
     {
         cv.GenerateID(): cv.declare_id(SesameBleListener),
     }
-).extend(esp32_ble_tracker.ESP_BLE_DEVICE_SCHEMA)
+).extend(ble_device_base.BLE_DEVICE_SCHEMA)
 
 
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
-    await esp32_ble_tracker.register_ble_device(var, config)
-    cg.add_library("libsesame3bt", None, "https://github.com/homy-newfs8/libsesame3bt#v0.50.0")
-
-    if not CORE.using_arduino:
-        esp32.add_idf_component(name="h2zero/esp-nimble-cpp", ref="~2.5.0")
-        CORE.add_platformio_option("lib_ignore", ["NimBLE-Arduino"])
+    await ble_device_base.register_ble_device(var, config)
+    if CORE.using_arduino:
+        cg.add_library("libsesame3bt-core", None, "https://github.com/homy-newfs8/libsesame3bt-core#v0.60.0")
+    else:
+        esp32.add_idf_component(
+            name="libsesame3bt-core", repo="https://github.com/homy-newfs8/libsesame3bt-core.git", path="lib/libsesame3bt-core", ref="v0.60.0"
+        )
